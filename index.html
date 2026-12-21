@@ -4,9 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Comparateur numismatique — Hartill</title>
+  <title>Comparateur numismatique — CoinOverlay</title>
   <link rel="stylesheet" href="style.css">
-  <script src="config.js"></script>
   <script defer src="script.js"></script>
 </head>
 <body>
@@ -16,26 +15,40 @@
     <div>
       <p class="eyebrow">ATELIER NUMISMATIQUE</p>
       <h1>Comparateur de monnaies</h1>
-      <p class="subtitle">Étude des variétés — catalogue Hartill</p>
+      <p class="subtitle">Étude et comparaison des variétés numismatiques</p>
     </div>
   </header>
 
   <main class="layout">
 
-    <!-- RÉFÉRENCE -->
+    <!-- BIBLIOTHÈQUE DE RÉFÉRENCES -->
     <section class="panel catalogue-panel">
+
       <div class="section-heading">
         <span class="section-number">01</span>
         <div>
-          <h2>Monnaie de référence</h2>
-          <p>Choisis une variété du catalogue ou importe ta propre image.</p>
+          <h2>Bibliothèque</h2>
+          <p>Choisis des références provenant de différents ouvrages.</p>
         </div>
       </div>
 
-      <label class="field-label" for="referenceSelect">Catalogue</label>
-      <select id="referenceSelect">
-        <option value="">Choisir une référence…</option>
+      <label class="field-label" for="bookSelect">Livre</label>
+      <select id="bookSelect">
+        <option value="">Chargement des livres...</option>
       </select>
+
+      <label class="field-label" for="referenceSelect">Référence</label>
+      <select id="referenceSelect" disabled>
+        <option value="">Choisir un livre d'abord…</option>
+      </select>
+
+      <button class="add-reference-button" id="addReference" disabled>
+        ＋ Ajouter à ma sélection
+      </button>
+
+      <p class="library-status" id="libraryStatus">
+        Chargement de la bibliothèque…
+      </p>
 
       <div class="or-line"><span>ou importer une image</span></div>
 
@@ -51,7 +64,7 @@
           <label for="referenceZoom">Taille de la référence</label>
           <output id="referenceZoomValue">100 %</output>
         </div>
-        <input id="referenceZoom" type="range" min="25" max="250" value="100">
+        <input type="range" id="referenceZoom" min="25" max="250" value="100">
         <div class="range-ends">
           <span>25 %</span>
           <span>250 %</span>
@@ -61,10 +74,30 @@
       <p class="hint">
         La référence reste immobile et droite. Tu peux uniquement modifier sa taille.
       </p>
+
+      <!-- LISTE DES RÉFÉRENCES SÉLECTIONNÉES -->
+      <div class="selection-section">
+        <div class="selection-heading">
+          <h3>Ma sélection</h3>
+          <span id="selectionCount">0 référence</span>
+        </div>
+
+        <p class="selection-description">
+          Clique sur une référence pour l'afficher dans la zone de comparaison.
+        </p>
+
+        <div id="comparisonList" class="comparison-list">
+          <p class="selection-empty">
+            Aucune référence ajoutée pour le moment.
+          </p>
+        </div>
+      </div>
+
     </section>
 
     <!-- COMPARAISON -->
     <section class="panel compare-panel">
+
       <div class="section-heading">
         <span class="section-number">02</span>
         <div>
@@ -93,10 +126,12 @@
         <span><i class="legend-dot reference-dot"></i> Référence</span>
         <span><i class="legend-dot user-dot"></i> Ta monnaie (déplaçable)</span>
       </div>
+
     </section>
 
     <!-- TA MONNAIE -->
     <section class="panel user-panel">
+
       <div class="section-heading">
         <span class="section-number">03</span>
         <div>
@@ -117,7 +152,7 @@
           <label for="coinZoom">Taille de ta monnaie</label>
           <output id="coinZoomValue">100 %</output>
         </div>
-        <input id="coinZoom" type="range" min="25" max="250" value="100">
+        <input type="range" id="coinZoom" min="25" max="250" value="100">
         <div class="range-ends">
           <span>25 %</span>
           <span>250 %</span>
@@ -129,7 +164,7 @@
           <label for="coinOpacity">Transparence</label>
           <output id="coinOpacityValue">50 %</output>
         </div>
-        <input id="coinOpacity" type="range" min="0" max="100" value="50">
+        <input type="range" id="coinOpacity" min="0" max="100" value="50">
         <div class="range-ends">
           <span>Invisible</span>
           <span>Opaque</span>
@@ -141,7 +176,7 @@
           <label for="coinRotation">Rotation</label>
           <output id="coinRotationValue">0°</output>
         </div>
-        <input id="coinRotation" type="range" min="-180" max="180" value="0">
+        <input type="range" id="coinRotation" min="-180" max="180" value="0">
         <div class="range-ends">
           <span>−180°</span>
           <span>180°</span>
@@ -161,13 +196,13 @@
         Astuce : maintiens le clic sur ta monnaie et déplace la souris.
         Sur écran tactile, fais glisser avec le doigt.
       </p>
+
     </section>
 
   </main>
 
   <footer>
-    Outil personnel d’étude numismatique · Catalogue modifiable dans
-    <code>config.js</code>
+    CoinOverlay · Outil personnel d’étude numismatique
   </footer>
 
 </body>

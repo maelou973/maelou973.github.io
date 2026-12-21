@@ -427,3 +427,145 @@ footer code {
     height: 48px;
   }
 }
+
+
+/* --------------------------------------------------
+   BIBLIOTHÈQUE MULTI-OUVRAGES
+-------------------------------------------------- */
+
+.field-label {
+  display: block;
+  margin-top: 13px;
+}
+
+.add-reference-button {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--accent);
+  color: white;
+  font: 600 12px 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: .15s;
+}
+
+.add-reference-button:hover:not(:disabled) {
+  background: #713e2d;
+}
+
+.add-reference-button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.library-status {
+  min-height: 15px;
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.selection-section {
+  margin-top: 23px;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+}
+
+.selection-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.selection-heading h3 {
+  margin: 0;
+  font: 700 16px 'Playfair Display', serif;
+}
+
+.selection-heading span {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.selection-description {
+  margin: 7px 0 12px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.comparison-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.selection-empty {
+  margin: 0;
+  padding: 14px 10px;
+  border: 1px dashed var(--line);
+  border-radius: 7px;
+  color: #a39688;
+  font-size: 11px;
+  text-align: center;
+}
+
+.comparison-item {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.comparison-item.active {
+  border-color: var(--gold);
+  background: #fbf5e9;
+}
+
+.comparison-item-select {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.comparison-item-select strong {
+  font-size: 12px;
+}
+
+.comparison-item-select span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.remove-reference {
+  width: 34px;
+  flex: none;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: transparent;
+  color: #a17b68;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.remove-reference:hover {
+  background: #f4e5dc;
+  color: #8d392b;
+}
