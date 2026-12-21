@@ -44,6 +44,28 @@
     originY: 0
   };
 
+  // Réglages initiaux attribués à chaque référence.
+  function createSettings() {
+    return {
+      refZoom: 1,
+      coin: {
+        zoom: 1,
+        x: 0,
+        y: 0,
+        rotation: 0,
+        opacity: 0.5
+      }
+    };
+  }
+
+  // Récupère les réglages de la référence actuellement active.
+  function currentCoinSettings() {
+    const item = state.selectedReferences.find(
+      reference => reference.key === state.activeReference
+    );
+
+    return item ? item.settings.coin : state.coin;
+  }
   // --------------------------------------------------
   // CHARGEMENT DE LA BIBLIOTHÈQUE
   // --------------------------------------------------
@@ -219,7 +241,9 @@
       bookName: book.name,
       id: reference.id,
       label: reference.label || reference.id,
-      image
+      image,
+      settings: createSettings(),
+      local: false
     };
 
     state.selectedReferences.push(item);
@@ -307,10 +331,27 @@
     if (!item) return;
 
     state.activeReference = key;
-    state.ref.zoom = 1;
 
-    $("referenceZoom").value = 100;
-    $("referenceZoomValue").textContent = "100 %";
+    // Restauration des réglages de cette référence.
+    state.ref.zoom = item.settings.refZoom;
+
+    $("referenceZoom").value = state.ref.zoom * 100;
+    $("referenceZoomValue").textContent =
+      Math.round(state.ref.zoom * 100) + " %";
+
+    const coin = item.settings.coin;
+
+    $("coinZoom").value = coin.zoom * 100;
+    $("coinZoomValue").textContent =
+      Math.round(coin.zoom * 100) + " %";
+
+    $("coinOpacity").value = coin.opacity * 100;
+    $("coinOpacityValue").textContent =
+      Math.round(coin.opacity * 100) + " %";
+
+    $("coinRotation").value = coin.rotation;
+    $("coinRotationValue").textContent =
+      coin.rotation + "°";
 
     showImage(
       refImg,
@@ -335,7 +376,22 @@
 
     const wasActive = state.activeReference === key;
 
+    const removedItem = state.selectedReferences[index];
+
+    if (removedItem.local) {
+      URL.revokeObjectURL(removedItem.image);
+    }
+
     state.selectedReferences.splice(index, 1);
+        
+    if (
+      state.selectedReferences[index] &&
+      state.selectedReferences[index].local
+    ) {
+      URL.revokeObjectURL(
+        state.selectedReferences[index].image
+      );
+    }
 
     if (wasActive) {
       state.activeReference = null;
@@ -417,16 +473,28 @@
       if (kind === "coin") {
         state.coin.x = 0;
         state.coin.y = 0;
+
+        showImage(img, url, nameEl, file.name);
       }
 
       if (kind === "ref") {
-        state.activeReference = null;
-      }
+        const key = "local:" + Date.now();
 
-      showImage(img, url, nameEl, file.name);
+        const item = {
+          key,
+          bookId: "local",
+          bookName: "Image importée",
+          id: key,
+          label: file.name,
+          image: url,
+          settings: createSettings(),
+          local: true
+        };
 
-      if (kind === "ref") {
+        state.selectedReferences.push(item);
+
         renderComparisonList();
+        activateReference(key);
       }
     });
   }
@@ -501,16 +569,18 @@
     }
 
     if (coinImg.naturalWidth) {
+      const coin = currentCoinSettings();
+
       transform(
         coinImg,
         state.coin.base,
-        state.coin.zoom,
-        state.coin.x,
-        state.coin.y,
-        state.coin.rotation
+        coin.zoom,
+        coin.x,
+        coin.y,
+        coin.rotation
       );
 
-      coinImg.style.opacity = state.coin.opacity;
+      coinImg.style.opacity = coin.opacity;
     }
   }
 
@@ -534,28 +604,36 @@
     "referenceZoom",
     "referenceZoomValue",
     value => value + " %",
-    value => state.ref.zoom = value / 100
+    value => {
+      state.ref.zoom = value / 100;
+
+      const item = state.selectedReferences.find(
+        reference => reference.key === state.activeReference
+      );
+
+      if (item) item.settings.refZoom = state.ref.zoom;
+    }
   );
 
   bindRange(
     "coinZoom",
     "coinZoomValue",
     value => value + " %",
-    value => state.coin.zoom = value / 100
+    value => currentCoinSettings().zoom = value / 100
   );
 
   bindRange(
     "coinOpacity",
     "coinOpacityValue",
     value => value + " %",
-    value => state.coin.opacity = value / 100
+    value => currentCoinSettings().opacity = value / 100
   );
 
   bindRange(
     "coinRotation",
     "coinRotationValue",
     value => value + "°",
-    value => state.coin.rotation = value
+    value => currentCoinSettings().rotation = value
   );
 
   // --------------------------------------------------
@@ -577,8 +655,10 @@
     state.startX = event.clientX;
     state.startY = event.clientY;
 
-    state.originX = state.coin.x;
-    state.originY = state.coin.y;
+    const coin = currentCoinSettings();
+
+    state.originX = coin.x;
+    state.originY = coin.y;
 
     coinImg.setPointerCapture(event.pointerId);
   });
@@ -588,11 +668,10 @@
 
     if (event.pointerId !== state.pointerId) return;
 
-    state.coin.x =
-      state.originX + event.clientX - state.startX;
+    const coin = currentCoinSettings();
 
-    state.coin.y =
-      state.originY + event.clientY - state.startY;
+    coin.x = state.originX + event.clientX - state.startX;
+    coin.y = state.originY + event.clientY - state.startY;
 
     render();
   });
@@ -622,20 +701,30 @@
   // --------------------------------------------------
 
   $("resetCoin").addEventListener("click", () => {
-    state.coin.x = 0;
-    state.coin.y = 0;
+    const coin = currentCoinSettings();
+
+    coin.x = 0;
+    coin.y = 0;
 
     render();
   });
 
   $("resetAll").addEventListener("click", () => {
-    state.coin.zoom = 1;
-    state.coin.x = 0;
-    state.coin.y = 0;
-    state.coin.rotation = 0;
-    state.coin.opacity = 0.5;
+    const coin = currentCoinSettings();
+
+    coin.zoom = 1;
+    coin.x = 0;
+    coin.y = 0;
+    coin.rotation = 0;
+    coin.opacity = 0.5;
 
     state.ref.zoom = 1;
+
+    const item = state.selectedReferences.find(
+      reference => reference.key === state.activeReference
+    );
+
+    if (item) item.settings.refZoom = 1;
 
     $("coinZoom").value = 100;
     $("coinZoomValue").textContent = "100 %";

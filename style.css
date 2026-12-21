@@ -569,3 +569,27 @@ footer code {
   background: #f4e5dc;
   color: #8d392b;
 }
+
+/* --------------------------------------------------
+   CONTOURS DES IMAGES
+-------------------------------------------------- */
+
+.reference-layer {
+  outline: 2px solid rgba(181, 138, 76, 0.75);
+  outline-offset: -2px;
+}
+
+.user-layer {
+  outline: 2px solid rgba(75, 135, 155, 0.75);
+  outline-offset: -2px;
+}
+
+/* Légende */
+
+.reference-dot {
+  background: #b58a4c;
+}
+
+.user-dot {
+  background: #4b879b;
+}
